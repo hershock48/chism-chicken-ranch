@@ -61,7 +61,9 @@ export default function WholesalePage() {
  <p className="font-serif text-lg font-semibold text-ink">{p.name}</p>
  <p className="mt-0.5 text-xs font-bold uppercase tracking-wider text-terracotta">{p.kind}</p>
  <p className="mt-2 text-sm leading-relaxed text-ink-soft">{p.blurb}</p>
- <span className="mt-3 inline-block text-terracotta transition-transform group-hover:translate-x-1">Visit ↗</span>
+ {/* These leave the site in a new tab. The arrow hinted at that for
+     somebody who can see it; the words say it for somebody who cannot. */}
+ <span className="mt-3 inline-block text-terracotta transition-transform group-hover:translate-x-1">Visit their site <span aria-hidden="true">↗</span><span className="sr-only"> (opens in a new tab)</span></span>
  </a>
  ))}
  </div>
@@ -82,7 +84,7 @@ export default function WholesalePage() {
  whether pickup or delivery works best.
  </p>
  <p className="mt-4 leading-relaxed text-ink-soft">
- Planning for spring? The earlier we hear from you, the better we
+ Planning ahead? The earlier we hear from you, the better we
  can build your birds into our batch schedule.
  </p>
  </div>

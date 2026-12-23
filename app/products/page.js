@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { site, images, reserveOptions } from "@/lib/site";
+import { site, images, reserveOptions, round, reserveCta } from "@/lib/site";
 
 export const metadata = {
  title: "Products",
@@ -25,6 +25,7 @@ const products = [
  ["Price", "~$6.50 / lb at pickup"],
  ["Deposit", "$6.50 / bird to reserve"],
  ],
+ cta: reserveCta,
  },
  {
  img: images.eggs,
@@ -37,6 +38,7 @@ const products = [
  ["Yolks", "Deep golden, rich flavor"],
  ["Supply", "Seasonal, ask availability"],
  ],
+ cta: { href: "/contact?topic=eggs", label: "Ask about eggs" },
  },
  ];
 
@@ -44,8 +46,12 @@ const productsJsonLd = {
  "@context": "https://schema.org",
  "@type": "ItemList",
  itemListElement: [
- { name: "Pasture-Raised Meat Chickens", desc: `Cornish Cross Rock raised on pasture with 28% protein Non-GMO feed. Broilers ${reserveOptions[0].weight} dressed, roasters ${reserveOptions[1].weight}.`, price: "6.50" },
- { name: "Farm-Fresh Free-Range Eggs", desc: "Rich, golden-yolk eggs from free-ranging hens. Seasonal availability." },
+ // Both were marked InStock, which told Google the chicken could be bought
+ // off a shelf today and that eggs were always on hand. The chicken is a
+ // pre-order while a round is open and sold out between rounds; the eggs are
+ // limited, as the page itself says.
+ { name: "Pasture-Raised Meat Chickens", desc: `Cornish Cross Rock raised on pasture with 28% protein Non-GMO feed. Broilers ${reserveOptions[0].weight} dressed, roasters ${reserveOptions[1].weight}.`, price: "6.50", availability: round.open ? "PreOrder" : "SoldOut" },
+ { name: "Farm-Fresh Free-Range Eggs", desc: "Rich, golden-yolk eggs from free-ranging hens. Seasonal availability.", availability: "LimitedAvailability" },
  ].map((p, i) => ({
  "@type": "ListItem",
  position: i + 1,
@@ -58,7 +64,7 @@ const productsJsonLd = {
  "@type": "Offer",
  priceCurrency: "USD",
  ...(p.price ? { price: p.price } : {}),
- availability: "https://schema.org/InStock",
+ availability: `https://schema.org/${p.availability}`,
  seller: { "@type": "Organization", name: site.name },
  },
  },
@@ -95,7 +101,11 @@ export default function ProductsPage() {
  </div>
  ))}
  </dl>
- <Link href="/reserve" className="btn-primary mt-6">Reserve / Ask</Link>
+ {/* Both products had one button, "Reserve / Ask", and both went to
+     the chicken checkout. Under the eggs that was a dead end: the
+     checkout sells broilers and roasters and nothing else. Each product
+     now has the button that does what it says. */}
+ <Link href={p.cta.href} className="btn-primary mt-6">{p.cta.label}</Link>
  </div>
  </article>
  ))}
@@ -108,7 +118,7 @@ export default function ProductsPage() {
  <p className="mt-1 text-ink-soft">Tell us how you cook and we&apos;ll help you choose the right amount.</p>
  </div>
  <div className="flex flex-wrap justify-center gap-3">
- <Link href="/contact" className="btn-primary">Contact Us</Link>
+ <Link href="/contact" className="btn-primary">Contact us</Link>
  </div>
  </div>
  </section>

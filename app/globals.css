@@ -5,6 +5,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Android paints a grey-blue box over anything tapped. It reads as a
+       rendering fault on a rounded button, so it is off, and the press state
+       on .btn below is what answers a tap. Focus rings are untouched. */
+    -webkit-tap-highlight-color: transparent;
+    /* The header is pinned, so a jump to #main or to a focused field would
+       otherwise land underneath it. */
+    scroll-padding-top: 88px;
   }
   body {
     @apply bg-paper text-ink antialiased;
@@ -64,8 +71,15 @@
   .section {
     @apply mx-auto max-w-6xl px-5 sm:px-8;
   }
+  /* terracotta-dark, not terracotta. The lighter tone passes on the plain page
+     ground (4.63) and fails on every tinted band the eyebrows also sit on:
+     4.42 on the paper-dark sections of /about and /wholesale, 3.99 on the
+     wheat band of the home page, against a 4.5 requirement for 12px text. The
+     house check at 390 and 1440 missed it; the four-width check measured it.
+     The dark tone reads 4.71 on the worst of those grounds. The dot keeps the
+     brighter colour, since a dot has no reading requirement. */
   .eyebrow {
-    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-terracotta;
+    @apply inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-terracotta-dark;
   }
   .eyebrow::before {
     content: "";
@@ -79,16 +93,70 @@
   }
 }
 
-/* Reveal on scroll */
-.reveal {
+/* Reveal on scroll.
+   Hidden only under `.js`, a class the first script in app/layout.js puts on
+   <html>. Before that the rule was a bare `.reveal { opacity: 0 }`, so the
+   resting state of most of every page was invisible and the script was what
+   made the site appear. With it blocked or broken the visitor got a header,
+   a footer and blank cream between them. Now the page as written is the
+   finished page, and the fade is something the script adds on top. */
+.js .reveal {
   opacity: 0;
   transform: translateY(26px);
   transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
     transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.reveal.is-visible {
+.js .reveal.is-visible {
   opacity: 1;
   transform: translateY(0);
+}
+
+/* The press. Every button lifted on hover and did nothing at all when it was
+   actually pressed, and a phone has no hover, so a tap got no answer until the
+   next page arrived. It now sinks a hair under the finger. Written out here,
+   after the utilities and with each button class named, so it wins over the
+   hover lift on the same element. */
+.btn:active,
+.btn-primary:active,
+.btn-secondary:active,
+.btn-ghost:active,
+.btn-venmo:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+/* Skip link: off screen until a keyboard lands on it. */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -80px;
+  z-index: 60;
+  border-radius: 9999px;
+  background: #3b2f28;
+  color: #fffcf6;
+  padding: 12px 20px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.skip-link:focus {
+  top: 12px;
+}
+/* The page itself takes focus after the skip link, without a ring around the
+   whole document. */
+main:focus {
+  outline: none;
+}
+
+/* Small text links get a tappable height without moving the text. The inline
+   links in the hero, the footer list and the fine print measured 17 to 20px
+   tall, under the 24px house floor. On a plain inline link the padding grows
+   the box a finger can hit and leaves the line where it was. On an
+   inline-flex one the padding would push the line apart, so the same amount
+   comes back off as margin. No `display` here on purpose: this file sits
+   after the utilities, and a display set here would beat an inline-flex
+   utility on the same element. */
+.tap {
+  padding-block: 6px;
+  margin-block: -6px;
 }
 
 /* Marquee.
@@ -148,7 +216,7 @@ textarea:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
-  .reveal { opacity: 1 !important; transform: none !important; }
+  .reveal, .js .reveal { opacity: 1 !important; transform: none !important; }
 }
 
 /* Photo slider track. The scrollbar is hidden because the dots, the counter and

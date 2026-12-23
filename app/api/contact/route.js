@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { site } from "@/lib/site";
 
 // Contact / reservation handler.
 // To enable real emails, set these environment variables in Vercel:
@@ -81,7 +82,10 @@ export async function POST(request) {
  from,
  to: [to],
  reply_to: email,
- subject: `🐓 New reservation inquiry, ${name}`,
+ // Every message used to arrive titled "New reservation inquiry", including
+ // wholesale leads and egg questions, so the farm could not tell them apart
+ // in the inbox without opening each one. The subject now says what it is.
+ subject: `${isWholesale ? "Wholesale inquiry" : interest || "Website message"}, ${name}`,
  text: summary,
  }),
  });
@@ -89,14 +93,16 @@ export async function POST(request) {
  const detail = await res.text();
  console.error("Resend error:", detail);
  return NextResponse.json(
- { error: "We couldn't send your message. Please try again or use Venmo / social media." },
+ // Was "try again or use Venmo / social media": Venmo is a way to pay, not
+ // a way to ask a question, and it named no address to write to.
+ { error: `We could not send your message, and nothing you typed has been lost. Try again in a minute, or email us at ${site.email}.` },
  { status: 502 }
  );
  }
  } catch (err) {
  console.error("Email send failed:", err);
  return NextResponse.json(
- { error: "Network error sending your message. Please try again." },
+ { error: `We could not send your message, and nothing you typed has been lost. Try again in a minute, or email us at ${site.email}.` },
  { status: 502 }
  );
  }

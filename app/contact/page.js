@@ -1,11 +1,15 @@
+import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/ContactForm";
-import { site, images } from "@/lib/site";
+import { site, images, round, reserveCta } from "@/lib/site";
 
+// This page was "Reserve / Contact" and tried to be both. It is the contact
+// page. Reserving happens on /reserve, which has the sizes, the cost and the
+// checkout, and this page points there once instead of half-doing it.
 export const metadata = {
-  title: "Reserve / Contact",
+  title: "Contact",
   description:
-    "Buying for your family, a restaurant, or a farm store? Send us a message, pay by Venmo, or connect on social media.",
+    "Questions about an order, pickup, eggs or buying in bulk? Send Chism Chicken Ranch a message or email us, and we will get back to you.",
   alternates: { canonical: "/contact" },
 };
 
@@ -14,9 +18,9 @@ export default function ContactPage() {
     <>
       <PageHeader
         eyebrow="let's talk"
-        title="Reserve &"
-        accent="Contact"
-        subtitle="Buying for your family, a restaurant, or a farm store? Send us a note and we'll be in touch quickly."
+        title="Get in"
+        accent="touch"
+        subtitle="A question about an order, pickup, eggs or buying in bulk? Send us a note and we will get back to you."
         image={images.pasture}
       />
 
@@ -27,17 +31,31 @@ export default function ContactPage() {
 
         <aside className="reveal space-y-5">
           <div className="card p-6">
-            <h3 className="font-serif text-xl font-semibold text-ink">Prefer to reach out directly?</h3>
+            <h2 className="font-serif text-xl font-semibold text-ink">Prefer to reach out directly?</h2>
             <div className="mt-4 space-y-3">
-              <a href={site.venmo} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-xl bg-[#0070CF] px-5 py-4 font-semibold text-white transition-transform hover:-translate-y-0.5">
-                Pay / Reserve with Venmo <span aria-hidden>→</span>
-              </a>
-              <a href={`mailto:${site.email}`} className="flex items-center justify-between rounded-xl bg-paper-dark px-5 py-4 font-semibold text-ink transition-colors hover:bg-wheat/40">
-                Email us <span aria-hidden>→</span>
+              {/* The address is written out, not hidden behind "Email us". A
+                  mailto link does nothing on a computer with no mail program
+                  set up, and then there was no address anywhere on this page
+                  to copy.
+
+                  A "Pay / Reserve with Venmo" button stood above this. It had
+                  no amount and no order behind it, and the client's own note
+                  (see the comment in app/page.js) was that Venmo belongs at
+                  checkout, where it sits beside the deposit figure. */}
+              <a href={`mailto:${site.email}`} className="flex items-center justify-between gap-3 rounded-xl bg-paper-dark px-5 py-4 font-semibold text-ink transition-colors hover:bg-wheat/40">
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-ink-soft">Email</span>
+                  {/* overflow-wrap: anywhere, so the address may break
+                      mid-word. A 27-character address with no spaces was
+                      wider than a 320px phone and pushed the whole page
+                      sideways. */}
+                  <span className="block [overflow-wrap:anywhere]">{site.email}</span>
+                </span>
+                <span aria-hidden>→</span>
               </a>
             </div>
             <div className="mt-5 border-t border-ink/10 pt-5">
-              <p className="text-sm font-semibold text-ink">Find us</p>
+              <p className="text-sm font-semibold text-ink">Where we are</p>
               <p className="mt-1 text-sm text-ink-soft">{site.location}<br />{site.region}</p>
             </div>
             <div className="mt-5 flex gap-3">
@@ -47,9 +65,31 @@ export default function ContactPage() {
             </div>
           </div>
 
+          {/* The way to reserve, said once and pointed at the page that does it.
+              This box used to say a message here would "secure your
+              reservation", which is what the checkout is for. */}
           <div className="rounded-2xl bg-wheat/25 p-6 ring-1 ring-wheat/50">
-            <p className="font-serif text-lg font-semibold text-ink">A $6.50 deposit per bird holds your spot.</p>
-            <p className="mt-2 text-sm text-ink-soft">Once we receive your message, we&apos;ll reach out to confirm details and secure your reservation for the next batch.</p>
+            {round.open ? (
+              <>
+                <p className="font-serif text-lg font-semibold text-ink">Ready to reserve?</p>
+                <p className="mt-2 text-sm text-ink-soft">
+                  You can reserve online in a couple of minutes. A $
+                  {site.pricing.deposit.toFixed(2)} deposit per bird holds your
+                  place in round {round.number}.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-serif text-lg font-semibold text-ink">Round {round.number} is closed.</p>
+                <p className="mt-2 text-sm text-ink-soft">
+                  Tell us in the form that you want birds from the next round
+                  and we will let you know the day it opens.
+                </p>
+              </>
+            )}
+            {round.open && (
+              <Link href={reserveCta.href} className="btn-primary mt-4">{reserveCta.label}</Link>
+            )}
           </div>
         </aside>
       </div>
@@ -57,10 +97,13 @@ export default function ContactPage() {
   );
 }
 
+// These open Facebook, Instagram and YouTube in a new tab, and the label says
+// so. A new tab is a surprise to somebody who cannot see it open, and the
+// Back button will not bring them home from it.
 function Social({ href, label, children }) {
   return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="grid h-11 w-11 place-items-center rounded-full bg-barn text-cream transition-colors hover:bg-terracotta">
-      <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">{children}</svg>
+    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={`${label} (opens in a new tab)`} className="grid h-11 w-11 place-items-center rounded-full bg-barn text-cream transition-colors hover:bg-terracotta">
+      <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">{children}</svg>
     </a>
   );
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { site, reserveOptions, round, estimate } from "@/lib/site";
+import { site, reserveOptions, round, estimate, closedMessage } from "@/lib/site";
+import { phoneLooksRight } from "@/lib/forms";
 
 /**
  * Records a reservation with the farm BEFORE the customer is handed to Square.
@@ -35,6 +36,13 @@ export async function POST(request) {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   }
 
+  // The page hides the checkout when the round is closed, but a tab left open
+  // from last week still has the form in it. Refuse here too, so nobody pays a
+  // deposit toward a batch that has already been processed.
+  if (!round.open) {
+    return NextResponse.json({ error: closedMessage }, { status: 409 });
+  }
+
   const name = clean(body?.name, 120);
   const phone = clean(body?.phone, 40);
   const email = clean(body?.email, 160);
@@ -47,6 +55,15 @@ export async function POST(request) {
   if (!name || !phone) {
     return NextResponse.json(
       { error: "Please add your name and a phone number so we can reach you about pickup." },
+      { status: 400 }
+    );
+  }
+  // Same check the form makes, repeated here because the form is not the only
+  // thing that can post to this address. The farm rings every customer about
+  // pickup, so a reservation with no dialable number is one it cannot deliver.
+  if (!phoneLooksRight(phone)) {
+    return NextResponse.json(
+      { error: "That phone number looks short. Use all ten digits, like 269 555 0123." },
       { status: 400 }
     );
   }

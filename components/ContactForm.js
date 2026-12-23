@@ -1,187 +1,151 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { round } from "@/lib/site";
+import { postJson } from "@/lib/forms";
+import { Field, FormError, SentCard, fieldProps, checkContact } from "@/components/FormBits";
 
-const initial = {
+// What a message can be about. The label is what the farm reads in the email,
+// and "Wholesale" in a label is what files it as a wholesale lead on the
+// server. Buttons elsewhere on the site link here with ?topic= so the right
+// one is already chosen: "Ask about eggs" on the products page, and "Ask
+// about the next round" everywhere while a round is closed.
+const topics = [
+  { id: "chicken", label: "Reserving chicken" },
+  { id: "next-round", label: "The next round" },
+  { id: "eggs", label: "Eggs" },
+  { id: "wholesale", label: "Wholesale or bulk" },
+  { id: "other", label: "Something else" },
+];
+
+const blank = () => ({
   name: "",
   email: "",
   phone: "",
-  interest: "Pasture-raised chicken",
+  topic: round.open ? "chicken" : "next-round",
   birds: "",
   message: "",
   consent: false,
-};
+});
 
+// This form used to be a second way to reserve. The page was titled "Reserve
+// / Contact", the button said "Send & Reserve" and the thank-you promised to
+// "secure your reservation", whatever had been asked: an egg question got the
+// same promise. Reserving has its own page with a checkout. This one sends a
+// message, and now says so on the button and after it is sent.
 export default function ContactForm() {
-  const [form, setForm] = useState(initial);
+  const [form, setForm] = useState(blank);
   const [status, setStatus] = useState("idle");
   const [error, setError] = useState("");
+  const [errors, setErrors] = useState({});
+  // Set the instant a send starts. The switched-off button only arrives with
+  // the next redraw, and two submits inside that gap both went out.
+  const busy = useRef(false);
+
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get("topic");
+    if (topics.some((x) => x.id === t)) setForm((f) => ({ ...f, topic: t }));
+  }, []);
 
   const update = (key) => (e) => {
-    const value =
-      e.target.type === "checkbox" ? e.target.checked : e.target.value;
+    const value = e.target.type === "checkbox" ? e.target.checked : e.target.value;
     setForm((f) => ({ ...f, [key]: value }));
+    setErrors((x) => (x[key] ? { ...x, [key]: undefined } : x));
   };
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (busy.current) return;
+    const found = checkContact(form);
+    setErrors(found);
+    const first = ["name", "phone", "email", "message"].find((k) => found[k]);
+    if (first) {
+      document.getElementById(`contact-${first}`)?.focus();
+      return;
+    }
+    busy.current = true;
     setStatus("sending");
     setError("");
-    try {
-      const res = await fetch("/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Something went wrong.");
-      setStatus("success");
-      setForm(initial);
-    } catch (err) {
+    const { topic, ...rest } = form;
+    const sent = await postJson("/api/contact", {
+      ...rest,
+      interest: topics.find((t) => t.id === topic)?.label,
+    });
+    busy.current = false;
+    if (!sent.ok) {
       setStatus("error");
-      setError(err.message);
+      setError(sent.error);
+      return;
     }
+    setStatus("success");
+    setForm(blank());
   }
 
   if (status === "success") {
     return (
-      <div className="card p-8 text-center">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-barn text-cream">
-          <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none">
-            <path
-              d="M5 13l4 4L19 7"
-              stroke="currentColor"
-              strokeWidth="2.4"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </div>
-        <h3 className="mt-4 display text-3xl text-ink">Thank you!</h3>
-        <p className="mt-2 text-ink-soft">
-          We&apos;ve got your message and will reach out shortly to secure your
-          reservation. Keep an eye on your email or phone.
-        </p>
-        <button onClick={() => setStatus("idle")} className="btn-ghost mt-6">
-          Send another message
-        </button>
-      </div>
+      <SentCard title="Thank you!" again="Send another message" onAgain={() => setStatus("idle")}>
+        We have your message and will get back to you by phone or email.
+      </SentCard>
     );
   }
 
+  const asksBirds = form.topic === "chicken" || form.topic === "next-round";
+
   return (
-    <form onSubmit={onSubmit} className="card space-y-5 p-6 sm:p-8">
+    <form onSubmit={onSubmit} noValidate className="card space-y-5 p-6 sm:p-8">
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="Name" required>
-          <input
-            type="text"
-            required
-            value={form.name}
-            onChange={update("name")}
-            className={input}
-            placeholder="Jane Doe"
-          />
+        <Field id="contact-name" label="Name" required error={errors.name}>
+          <input type="text" required autoComplete="name" value={form.name} onChange={update("name")} placeholder="Jane Doe" {...fieldProps("contact-name", errors.name)} />
         </Field>
-        <Field label="Phone" required>
-          <input
-            type="tel"
-            required
-            value={form.phone}
-            onChange={update("phone")}
-            className={input}
-            placeholder="(269) 555-0123"
-          />
+        <Field id="contact-phone" label="Phone" required error={errors.phone}>
+          <input type="tel" required autoComplete="tel" value={form.phone} onChange={update("phone")} placeholder="(269) 555-0123" {...fieldProps("contact-phone", errors.phone)} />
         </Field>
       </div>
 
-      <Field label="Email" required>
-        <input
-          type="email"
-          required
-          value={form.email}
-          onChange={update("email")}
-          className={input}
-          placeholder="you@example.com"
-        />
+      <Field id="contact-email" label="Email" required error={errors.email}>
+        <input type="email" required autoComplete="email" value={form.email} onChange={update("email")} placeholder="you@example.com" {...fieldProps("contact-email", errors.email)} />
       </Field>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="I'm interested in">
-          <select
-            value={form.interest}
-            onChange={update("interest")}
-            className={input}
-          >
-            <option>Pasture-raised chicken</option>
-            <option>Free-range eggs</option>
-            <option>Wholesale / bulk (restaurant, farm, or co-op)</option>
-            <option>General question</option>
+        <Field id="contact-topic" label="What is this about?">
+          <select value={form.topic} onChange={update("topic")} {...fieldProps("contact-topic")}>
+            {topics.map((t) => (
+              <option key={t.id} value={t.id}>{t.label}</option>
+            ))}
           </select>
         </Field>
-        <Field label="How many birds? (optional)">
-          <input
-            type="number"
-            min="0"
-            value={form.birds}
-            onChange={update("birds")}
-            className={input}
-            placeholder="e.g. 4"
-          />
-        </Field>
+        {/* Only asked when the message is about chicken. It sat beside every
+            topic, so somebody writing about eggs was asked how many birds. */}
+        {asksBirds && (
+          <Field id="contact-birds" label="How many birds? (optional)">
+            <input type="number" inputMode="numeric" min="1" max="500" value={form.birds} onChange={update("birds")} placeholder="e.g. 4" {...fieldProps("contact-birds")} />
+          </Field>
+        )}
       </div>
 
-      <Field label="Comment" required>
-        <textarea
-          required
-          rows={4}
-          value={form.message}
-          onChange={update("message")}
-          className={`${input} resize-none`}
-          placeholder="Tell us what you're looking for, and when you'd like to pick up."
-        />
-      </Field>
-
-      <label className="flex items-start gap-3 text-sm text-ink-soft">
-        <input
-          type="checkbox"
-          checked={form.consent}
-          onChange={update("consent")}
-          className="mt-0.5 h-5 w-5 rounded accent-terracotta"
-        />
-        <span>
-          I agree to receive marketing and promotional materials from Chism
-          Chicken Ranch.
-        </span>
-      </label>
-
-      {status === "error" && (
-        <p className="rounded-xl border border-terracotta/40 bg-terracotta/10 px-4 py-3 text-sm text-terracotta-dark">
-          {error}
+      {form.topic === "wholesale" && (
+        <p className="rounded-xl bg-wheat/25 px-4 py-3 text-sm text-ink-soft">
+          Buying for a restaurant, store or co-op? The{" "}
+          <Link href="/wholesale" className="tap font-semibold text-terracotta underline">wholesale page</Link>{" "}
+          has a form that asks the right questions. This one works too.
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60"
-      >
-        {status === "sending" ? "Sending…" : "Send & Reserve"}
+      <Field id="contact-message" label="Your message" required error={errors.message}>
+        <textarea required rows={4} value={form.message} onChange={update("message")} placeholder="Tell us what you are looking for." {...fieldProps("contact-message", errors.message)} />
+      </Field>
+
+      <label className="flex items-start gap-3 text-sm text-ink-soft">
+        <input type="checkbox" checked={form.consent} onChange={update("consent")} className="mt-0.5 h-5 w-5 flex-shrink-0 rounded accent-terracotta" />
+        <span>I&apos;d like to receive occasional updates from Chism Chicken Ranch.</span>
+      </label>
+
+      {status === "error" && <FormError>{error}</FormError>}
+
+      <button type="submit" disabled={status === "sending"} aria-busy={status === "sending"} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60">
+        {status === "sending" ? "Sending…" : "Send message"}
       </button>
     </form>
-  );
-}
-
-const input =
-  "w-full rounded-xl border border-ink/15 bg-cream px-4 py-3 text-ink outline-none transition-colors placeholder:text-ink-soft/40 focus:border-terracotta focus:ring-2 focus:ring-terracotta/20";
-
-function Field({ label, required, children }) {
-  return (
-    <label className="block">
-      <span className="mb-1.5 block text-sm font-semibold text-ink">
-        {label}
-        {required && <span className="text-terracotta"> *</span>}
-      </span>
-      {children}
-    </label>
   );
 }

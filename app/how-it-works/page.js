@@ -1,7 +1,6 @@
-import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import ReservationCalculator from "@/components/ReservationCalculator";
-import { images, site } from "@/lib/site";
+import { images, site, birdCost } from "@/lib/site";
 
 export const metadata = {
  title: "How It Works",
@@ -10,14 +9,20 @@ export const metadata = {
  alternates: { canonical: "/how-it-works" },
 };
 
+// Step 1 used to be "Contact us: fill out the contact form", from before the
+// site had a checkout. It sent people to a form and a wait when they could
+// reserve on the spot. Step 2 said "Reserve for spring and summer", which was
+// only true for part of the year. And the last step priced a bird at "roughly
+// $28", one figure for birds that run from the smallest broiler to the
+// largest roaster. All three now say what the reserve page says.
 const steps = [
- { title: "Contact us", body: "Fill out the contact form to let us know you're interested. We'll reach right back to secure your spot and deposit." },
- { title: "Pre-purchase your birds", body: "Reserve for spring and summer with a $6.50-per-bird deposit. It starts your bird from the hatchery and guarantees your place in our next batch." },
+ { title: "Reserve online", body: "Choose broilers or roasters and how many on the Reserve page, and leave a phone number. It takes a couple of minutes." },
+ { title: "Pay your deposit", body: `A $${site.pricing.deposit.toFixed(2)}-per-bird deposit, paid by card, starts your bird from the hatchery and holds your place in the batch.` },
  { title: "Small-batch care", body: "We raise our birds in small batches, from their first days in the brooder to their time on pasture, so each one gets real attention." },
  { title: "Pasture-raised excellence", body: "Out on pasture, the birds roam in fresh air and sunshine with Non-GMO feed, clean water, and plenty of room to peck and scratch." },
  { title: "Humane butchering", body: "Around 8 weeks, the birds are humanely butchered. We handle transport so the process is stress-free for you and the birds." },
  { title: "Pickup or delivery", body: "Come collect your birds packaged and ready to freeze or refrigerate, or ask us about delivery. Fresh, local, and convenient." },
- { title: "Pay by weight", body: "At pickup you pay the remaining balance, about $6.50 per pound (roughly $28 per bird), for exceptional value on truly pasture-raised poultry." },
+ { title: "Pay by weight", body: `At pickup you pay the balance by actual weight, about $${site.pricing.perPound.toFixed(2)} a pound. One bird comes to somewhere between $${birdCost.min} and $${birdCost.max} depending on its size, less the deposit you already paid.` },
 ];
 
 export default function HowItWorksPage() {
@@ -27,7 +32,7 @@ export default function HowItWorksPage() {
  eyebrow="reserve your birds"
  title="How it"
  accent="works"
- subtitle="From first inquiry to a freezer full of wholesome poultry, here's the whole journey, step by step."
+ subtitle="From your reservation to a freezer full of wholesome poultry, here's the whole journey, step by step."
  image={images.howItWorks}
  />
 
@@ -51,7 +56,9 @@ export default function HowItWorksPage() {
  non-refundable. We use it to purchase your birds from the hatchery and
  the feed to get them started.
  </div>
- <Link href="/reserve" className="btn-primary w-full">Start your reservation →</Link>
+ {/* A "Start your reservation" button stood here, directly under the
+     estimator's own "Reserve 4 birds" button: two buttons to one page, a
+     thumb apart, and only one of them remembered what had been chosen. */}
  </div>
  </div>
  </>

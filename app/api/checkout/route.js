@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { site, reserveOptions, round } from "@/lib/site";
+import { site, reserveOptions, round, closedMessage } from "@/lib/site";
 
 /**
  * Starts a Square-hosted checkout for the reservation deposit.
@@ -45,6 +45,10 @@ export async function POST(request) {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+  }
+
+  if (!round.open) {
+    return NextResponse.json({ error: closedMessage }, { status: 409 });
   }
 
   const option = reserveOptions.find(
