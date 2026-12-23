@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { site, reserveOptions, round, estimate, closedMessage } from "@/lib/site";
+import { site, reserveOptions, round, pickup, estimate, closedMessage } from "@/lib/site";
 import { phoneLooksRight } from "@/lib/forms";
 
 /**
@@ -91,8 +91,10 @@ export async function POST(request) {
     email ? `Email: ${email}` : `Email: not given`,
     notes ? `\nNotes: ${notes}` : null,
     ``,
-    `Pickup window quoted to them: ${round.pickupWindow}` +
-      (round.pickupConfirmed ? "" : " (told them it is not confirmed yet)"),
+    round.pickupWindow
+      ? `Pickup window quoted to them: ${round.pickupWindow}` +
+        (round.pickupConfirmed ? "" : " (told them it is not confirmed yet)")
+      : "Pickup: no date quoted. The site told them it is not set yet and that you will call.",
     ``,
     `Sent when they clicked through to pay. Check Square for the payment itself.`,
   ]
@@ -102,6 +104,13 @@ export async function POST(request) {
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_TO;
   const from = process.env.CONTACT_FROM || "Chism Chicken Ranch <onboarding@resend.dev>";
+
+  // Whether the farm was actually sent this order. The answer used to be a
+  // bare { ok: true } either way, so with no mail service set up the checkout
+  // told a customer about to pay "we already have your order" when the order
+  // had gone no further than a server log nobody reads. Payment is not held
+  // up by it, but the checkout no longer says something that is not so.
+  let delivered = false;
 
   if (apiKey && to) {
     try {
@@ -116,6 +125,7 @@ export async function POST(request) {
           text: summary,
         }),
       });
+      delivered = res.ok;
       if (!res.ok) {
         // Logged, not surfaced. The customer carries on to payment.
         console.error("[reserve] Resend rejected the send:", await res.text());
@@ -129,5 +139,5 @@ export async function POST(request) {
     console.log("[reserve] (no email provider configured)\n" + summary);
   }
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, delivered });
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site, images, round, flockWeightLabel, reserveCta } from "@/lib/site";
+import { site, images, round, pickup, flockWeightLabel, reserveCta } from "@/lib/site";
 import ReservationCalculator from "@/components/ReservationCalculator";
 import Marquee from "@/components/Marquee";
 import CountUp from "@/components/CountUp";
@@ -343,7 +343,7 @@ export default function Home() {
  </h2>
  {round.open ? (
  <p className="mt-4 max-w-md leading-relaxed text-ink-soft">
- Pre-order for pickup {round.pickupWindow} with a $
+ Pre-order {pickup.preorder} with a $
  {site.pricing.deposit.toFixed(2)}
  {" "}deposit per bird, it starts your bird from the hatchery and
  holds your place in our next small batch. Come pick up your birds

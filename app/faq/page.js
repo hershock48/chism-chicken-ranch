@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
 import FaqAccordion from "@/components/FaqAccordion";
-import { images, site, round, reserveOptions, birdCost, reserveCta } from "@/lib/site";
+import { images, site, round, pickup, reserveOptions, birdCost, reserveCta } from "@/lib/site";
 
 export const metadata = {
  title: "FAQ",
@@ -47,11 +47,7 @@ const ordering = [
  ? [
  {
  q: "When is pickup?",
- a:
- `Pickup for round ${round.number} is planned for ${round.pickupWindow}.` +
- (round.pickupConfirmed
- ? ""
- : " The exact date is set once processing is scheduled, and we call everyone who reserved."),
+ a: pickup.faq,
  },
  ]
  : []),

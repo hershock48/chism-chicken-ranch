@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
-import { site, reserveOptions, round, closedMessage } from "@/lib/site";
+import { site, reserveOptions, round, pickup, closedMessage } from "@/lib/site";
 
 /**
  * Starts a Square-hosted checkout for the reservation deposit.
@@ -112,7 +112,7 @@ export async function POST(request) {
           description:
             `Non-refundable $${site.pricing.deposit.toFixed(2)}/bird deposit to reserve ` +
             `${label} pasture-raised chicken for round ${round.number}, ` +
-            `pickup ${round.pickupWindow}. Balance paid by actual weight at pickup.`,
+            `${pickup.record}. Balance paid by actual weight at pickup.`,
         }),
       });
 

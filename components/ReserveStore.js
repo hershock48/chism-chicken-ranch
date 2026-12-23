@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { site, reserveOptions, round, estimate, reserveCta } from "@/lib/site";
+import { site, reserveOptions, round, pickup, estimate, reserveCta } from "@/lib/site";
 import { postJson, phoneLooksRight, emailLooksRight } from "@/lib/forms";
 
 const money = (n) =>
@@ -151,7 +151,13 @@ export default function ReserveStore() {
     }
     if (pay.data.amountCarries === false) {
       // Do not silently drop them onto a page showing a different number.
-      setHandoff({ url: pay.data.url, perBird: pay.data.perBird ?? site.pricing.deposit });
+      setHandoff({
+        url: pay.data.url,
+        perBird: pay.data.perBird ?? site.pricing.deposit,
+        // Only claim the farm has the order when the reserve step says it was
+        // really sent. See the note on `delivered` in /api/reserve.
+        delivered: saved.data?.delivered === true,
+      });
       busy.current = false;
       setStatus("handoff");
       return;
@@ -184,10 +190,8 @@ export default function ReserveStore() {
         </div>
         <h2 className="mt-4 display text-3xl text-ink">Deposit received, thank you!</h2>
         <p className="mt-2 text-ink-soft">
-          Your birds are reserved for round {round.number}. We are planning pickup
-          for {round.pickupWindow}
-          {round.pickupConfirmed ? "" : ", and we will call you as soon as the date is set"}.
-          You will pay the balance by actual weight when you collect them.
+          Your birds are reserved for round {round.number}. {pickup.after} You
+          will pay the balance by actual weight when you collect them.
         </p>
         <p className="mt-2 text-sm text-ink-soft">
           Square emails the receipt for your deposit. Questions?{" "}
@@ -283,7 +287,7 @@ export default function ReserveStore() {
           <div className="mt-7 border-t border-ink/10 pt-6">
             <h3 className="text-sm font-semibold text-ink">Where do we reach you?</h3>
             <p className="mt-1 text-xs text-ink-soft">
-              Pickup is {round.pickupWindow}. We will call with your exact date.
+              {pickup.reach}
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               <Field id="res-name" label="Your name" value={customer.name} onChange={set("name")} autoComplete="name" required error={fieldErrors.name} />
@@ -325,7 +329,9 @@ export default function ReserveStore() {
             /* Square has no computed amount for this order. Say that plainly
                here rather than letting them discover it on the payment page. */
             <div className="mt-5 rounded-xl border-2 border-wheat bg-wheat/20 p-4 text-sm text-ink-soft">
-              <p className="font-semibold text-ink">Your reservation is saved.</p>
+              <p className="font-semibold text-ink">
+                {handoff.delivered ? "Your reservation is saved." : "One step left: your deposit."}
+              </p>
               <p className="mt-1">
                 One thing before you pay: Square will ask you to set the quantity
                 yourself. Enter <strong className="text-ink">{qty}</strong> at{" "}
@@ -335,10 +341,12 @@ export default function ReserveStore() {
               <a href={handoff.url} className="btn-primary mt-3 w-full text-center">
                 Continue to Square
               </a>
-              <p className="mt-2 text-xs">
-                We already have your order, so if the quantity comes through wrong
-                we will sort it out with you.
-              </p>
+              {handoff.delivered && (
+                <p className="mt-2 text-xs">
+                  We already have your order, so if the quantity comes through wrong
+                  we will sort it out with you.
+                </p>
+              )}
             </div>
           ) : status === "fallback" ? (
             <div className="mt-5 rounded-xl border border-ink/10 bg-cream p-4 text-sm text-ink-soft">
