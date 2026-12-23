@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { site, reserveOptions, estimate } from "@/lib/site";
+import { site, reserveOptions, estimate, round, reserveHref, reserveCta } from "@/lib/site";
 
 const money = (n) =>
  n.toLocaleString("en-US", { style: "currency", currency: "USD" });
@@ -64,29 +64,38 @@ export default function ReservationCalculator() {
  </div>
  </fieldset>
 
- <label className="mt-5 flex items-center justify-between text-sm font-semibold text-ink">
+ <label htmlFor="est-birds" className="mt-5 flex items-center justify-between text-sm font-semibold text-ink">
  <span>How many birds?</span>
  <span className="rounded-full bg-paper-dark px-3 py-0.5 font-serif text-lg text-terracotta">
  {birds}
  </span>
  </label>
 
+ {/* h-11 gives the slider a 44px strip to grab. The bare input was 16px
+     tall, which is a thin target for the one control that needs a drag. */}
  <input
+ id="est-birds"
  type="range"
  min="1"
  max="50"
  value={birds}
  onChange={(e) => setBirds(Number(e.target.value))}
- className="mt-3 w-full accent-terracotta"
- aria-label="Number of birds"
+ className="mt-1 h-11 w-full accent-terracotta"
  />
 
- <div className="mt-2 flex items-center gap-2">
+ {/* The shortcuts were 32 by 20px, the smallest things to tap on the home
+     page. 40px tall now, each one named for a screen reader ("4 birds", not
+     a bare "4") and marked when it is the current choice. type="button"
+     keeps them from ever submitting a form they are dropped into. */}
+ <div className="mt-1 flex flex-wrap items-center gap-2">
  {[2, 4, 6, 10, 20].map((n) => (
  <button
  key={n}
+ type="button"
  onClick={() => setBirds(n)}
- className={`rounded-full px-3 py-0.5 text-xs font-bold transition-colors ${
+ aria-label={`${n} birds`}
+ aria-pressed={birds === n}
+ className={`h-10 min-w-11 rounded-full px-3 text-sm font-bold transition-colors ${
  birds === n ? "bg-terracotta text-cream" : "bg-paper-dark text-ink hover:bg-wheat-light"
  }`}
  >
@@ -108,9 +117,18 @@ export default function ReservationCalculator() {
  range. Deposits reserve your birds and cover chicks &amp; starter feed.
  </p>
 
- <Link href="/reserve" className="btn-primary mt-5 w-full">
- Reserve {birds} {birds === 1 ? "bird" : "birds"} →
+ {/* Carries the size and the number across. This linked to a bare
+     /reserve, which opened on 2 Broilers no matter what had just been
+     worked out here. */}
+ {round.open ? (
+ <Link href={reserveHref(selected.id, birds)} className="btn-primary mt-5 w-full">
+ Reserve {birds} {birds === 1 ? "bird" : "birds"} <span aria-hidden>→</span>
  </Link>
+ ) : (
+ <Link href={reserveCta.href} className="btn-primary mt-5 w-full">
+ {reserveCta.label}
+ </Link>
+ )}
  </div>
  </div>
  );

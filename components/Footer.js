@@ -48,7 +48,9 @@ export default function Footer() {
      looking for it actually reads. */}
  {nav.filter((item) => item.href !== "/contact").map((item) => (
  <li key={item.href}>
- <Link href={item.href} className="text-cream/85 transition-colors hover:text-cream">
+ {/* .tap: these were 17px tall, a row of the smallest targets on the
+     site, stacked 8px apart at the bottom of every page. */}
+ <Link href={item.href} className="tap inline-block text-cream/85 transition-colors hover:text-cream">
  {item.label}
  </Link>
  </li>
@@ -63,7 +65,7 @@ export default function Footer() {
  <ul className="mt-4 space-y-3 text-sm text-cream/85">
  <li>{site.location}</li>
  <li>
- <a href={`mailto:${site.email}`} className="transition-colors hover:text-cream">
+ <a href={`mailto:${site.email}`} className="tap inline-block [overflow-wrap:anywhere] transition-colors hover:text-cream">
  {site.email}
  </a>
  </li>
@@ -72,7 +74,7 @@ export default function Footer() {
  href="/contact"
  className="inline-flex items-center gap-1.5 rounded-full bg-wheat px-4 py-2 font-semibold text-ink transition-opacity hover:opacity-90"
  >
- Get in touch <span aria-hidden>&rarr;</span>
+ Contact us <span aria-hidden>&rarr;</span>
  </Link>
  </li>
  </ul>
@@ -106,10 +108,10 @@ function Social({ href, label, children }) {
  href={href}
  target="_blank"
  rel="noopener noreferrer"
- aria-label={label}
- className="grid h-10 w-10 place-items-center rounded-full bg-cream/10 text-cream transition-colors hover:bg-terracotta"
+ aria-label={`${label} (opens in a new tab)`}
+ className="grid h-11 w-11 place-items-center rounded-full bg-cream/10 text-cream transition-colors hover:bg-terracotta"
  >
- <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
+ <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5" aria-hidden="true">
  {children}
  </svg>
  </a>

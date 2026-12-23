@@ -95,15 +95,26 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
  return (
- <html lang="en" className={`${serif.variable} ${sans.variable}`}>
+ // suppressHydrationWarning is for the one class the script below adds to
+ // this element before React wakes up. It silences that single expected
+ // difference and nothing beneath it.
+ <html lang="en" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
  <body className="font-sans">
+ {/* Marks the page as scripted, first thing, before anything paints. The
+     scroll reveals in globals.css only hide content under `.js`, so a page
+     whose script is blocked, slow or broken is a complete page instead of a
+     blank one: every .reveal block used to sit at opacity 0 until this
+     site's JavaScript arrived to show it. */}
+ <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+ {/* First stop for a keyboard: past the eight header links to the page. */}
+ <a href="#main" className="skip-link">Skip to content</a>
  <script
  type="application/ld+json"
  dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
  />
  <Reveal />
  <Navbar />
- <main>{children}</main>
+ <main id="main" tabIndex={-1}>{children}</main>
  <Footer />
  <MobileCTA />
  </body>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { reserveCta } from "@/lib/site";
 
 export default function MobileCTA() {
   const pathname = usePathname();
@@ -14,8 +15,8 @@ export default function MobileCTA() {
           button following you around the site with nothing to pay for, and no
           amount to show. Venmo now appears once, at checkout, with the deposit
           figure next to it. The bar keeps the half that was doing work. */}
-      <Link href="/reserve" className="btn-primary block w-full text-center">
-        Reserve Birds
+      <Link href={reserveCta.href} className="btn-primary block w-full text-center">
+        {reserveCta.label}
       </Link>
     </div>
   );

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { site, images, round } from "@/lib/site";
+import { site, images, round, pickup, flockWeightLabel, reserveCta } from "@/lib/site";
 import ReservationCalculator from "@/components/ReservationCalculator";
 import Marquee from "@/components/Marquee";
 import CountUp from "@/components/CountUp";
@@ -59,14 +59,20 @@ export default function Home() {
  graze.
  </p>
  <div className="reveal mt-9 flex flex-wrap gap-4">
- <Link href="/reserve" className="btn-primary">
- Reserve Your Birds
+ {/* "Reserve birds", the same two words on every button that goes to
+     /reserve. There were nine labels for that one destination across the
+     site (Reserve Birds, Reserve Your Birds, Reserve Now, Reserve your
+     chicken, Start your reservation, Reserve / Ask and more), which reads as
+     nine different things to do. The ones that stay different say something
+     the plain label cannot, like "Reserve 4 birds" under the estimate. */}
+ <Link href={reserveCta.href} className="btn-primary">
+ {reserveCta.label}
  </Link>
  <Link
  href="/how-it-works"
  className="btn border border-cream/40 text-cream hover:bg-cream hover:text-ink"
  >
- How It Works
+ How it works
  </Link>
  </div>
 
@@ -85,7 +91,7 @@ export default function Home() {
  Buying for a restaurant, farm store or co-op?{" "}
  <Link
  href="/wholesale"
- className="group inline-flex items-center gap-1 font-semibold text-wheat-light underline decoration-wheat-light/40 underline-offset-4 hover:decoration-wheat-light"
+ className="tap group inline-flex items-center gap-1 font-semibold text-wheat-light underline decoration-wheat-light/40 underline-offset-4 hover:decoration-wheat-light"
  >
  See wholesale
  <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
@@ -116,6 +122,10 @@ export default function Home() {
 
  {/* VALUE PROPS */}
  <section className="section mt-16">
+ {/* A heading for the outline, not for the eye. The three cards below are
+     h3s that followed the h1 directly, so a screen reader's list of headings
+     skipped a level and the section had no name to jump to. */}
+ <h2 className="sr-only">How we raise our birds</h2>
  <div className="grid gap-5 sm:grid-cols-3">
  {[
  { title: "Always On The Move", body: "Onto fresh grass every few days, to peck, scratch and forage in the sun.", tone: "text-barn", bg: "bg-barn/10", icon: <path d="M3 20h18M5 20c0-4 2-7 5-7m9 7c0-5-3-9-7-9M8 13c-1-3 1-6 4-6m0 0c1 2 3 3 5 3" /> },
@@ -129,7 +139,7 @@ export default function Home() {
  { title: "Small Batches, Start to Finish", body: "Chicks from a hatchery we know, in batches small enough that we know the birds.", tone: "text-wheat", bg: "bg-wheat/20", icon: <path d="M4 21V9l8-6 8 6v12M9 21v-6h6v6" /> },
  ].map((c) => (
  <div key={c.title} className="card card-hover reveal p-7">
- <span className={`grid h-12 w-12 place-items-center rounded-xl ${c.bg} ${c.tone}`}>
+ <span aria-hidden="true" className={`grid h-12 w-12 place-items-center rounded-xl ${c.bg} ${c.tone}`}>
  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="h-6 w-6">
  {c.icon}
  </svg>
@@ -173,7 +183,9 @@ export default function Home() {
 
  <div className="mt-8 grid gap-6 md:grid-cols-2">
  {[
- { img: images.roast, tag: "Best seller", title: "Meat Chickens", body: "Cornish Cross raised on grass, ~4.5 lb after butcher, priced by weight.", price: "~$6.50/lb" },
+ // Was "~4.5 lb after butcher", the single average the checkout retired in
+ // August. It reads the same range as /reserve now.
+ { img: images.roast, tag: "Best seller", title: "Meat Chickens", body: `Cornish Cross raised on grass, ${flockWeightLabel} after processing, priced by weight.`, price: "~$6.50/lb" },
  { img: images.layers, tag: "Seasonal", title: "Free-Range Eggs", body: "Rich, golden yolks from hens that roam, forage, and live the good life.", price: "Ask us" },
  ].map((p) => (
  <Link key={p.title} href="/products" className="card card-hover reveal group flex flex-col overflow-hidden">
@@ -233,33 +245,27 @@ export default function Home() {
  ))}
  </div>
 
- {/* Wholesale link, keeps the home page focused; details live on /wholesale */}
- <Link
- href="/wholesale"
- className="reveal group mt-8 flex flex-col items-start justify-between gap-3 rounded-2xl bg-cream p-6 shadow-soft ring-1 ring-ink/[0.06] transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center sm:p-7"
- >
- <p className="text-ink-soft">
- <span className="font-serif text-lg font-semibold text-ink">
- Run a restaurant, farm store, or co-op?
- </span>{" "}
- We wholesale to partners across SW Michigan and Chicago.
- </p>
- <span className="inline-flex flex-shrink-0 items-center gap-1 font-semibold text-terracotta">
- Wholesale &amp; partners
- <span className="transition-transform duration-200 group-hover:translate-x-1">→</span>
- </span>
- </Link>
+ {/* A fourth door to /wholesale stood here: a full-width banner asking
+     "Run a restaurant, farm store, or co-op?" directly under two cards that
+     had just asked chefs and farm stores the same thing and linked to the
+     same page, with the hero link above them both. Removed 23 Dec 2026. The
+     hero link is the one the client asked for and the two cards say who it
+     is for; the banner only repeated them. */}
  </section>
 
  {/* COMPARISON */}
  <section className="mt-24 bg-barn py-20 text-cream">
  <div className="section">
  <div className="reveal mx-auto max-w-2xl text-center">
- <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-wheat-light">
+ {/* Two labels on this green band measured under the 4.5 they need at
+     this size: the wheat one 4.27 and "Free-Range vs." 3.4, dimmed to 55%
+     to sit behind the big word below it. A paler wheat reads 5.0 and 75%
+     cream reads 4.8, and the second line is still clearly the quieter. */}
+ <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#EBD5A6]">
  know the difference
  </span>
  <h2 className="mt-4">
- <span className="block font-serif text-lg uppercase tracking-[0.15em] text-cream/55">
+ <span className="block font-serif text-lg uppercase tracking-[0.15em] text-cream/75">
  Free-Range vs.
  </span>
  <span className="mt-1 block accent text-5xl text-wheat-light sm:text-6xl">
@@ -323,17 +329,33 @@ export default function Home() {
  <section className="mt-24 border-y border-ink/10 bg-wheat/20">
  <div className="section grid items-center gap-10 py-16 lg:grid-cols-2">
  <div className="reveal">
- <span className="eyebrow">round {round.number} is open</span>
+ {/* Reads round.open. The eyebrow said "is open" as a typed phrase, so it
+     would have gone on saying so after the round closed. */}
+ <span className="eyebrow">
+ round {round.number} is {round.open ? "open" : "closed"}
+ </span>
  <h2 className="mt-3 display text-4xl sm:text-5xl">
- Reserve your <span className="accent">birds</span> today
+ {round.open ? (
+ <>Reserve your <span className="accent">birds</span> today</>
+ ) : (
+ <>The next <span className="accent">round</span> is coming</>
+ )}
  </h2>
+ {round.open ? (
  <p className="mt-4 max-w-md leading-relaxed text-ink-soft">
- Pre-order for pickup {round.pickupWindow} with a $
+ Pre-order {pickup.preorder} with a $
  {site.pricing.deposit.toFixed(2)}
  {" "}deposit per bird, it starts your bird from the hatchery and
  holds your place in our next small batch. Come pick up your birds
  fresh, or ask about delivery.
  </p>
+ ) : (
+ <p className="mt-4 max-w-md leading-relaxed text-ink-soft">
+ Round {round.number} has closed. Tell us you want birds from the
+ next batch and we will let you know the day reservations open. The
+ estimator shows what a reservation costs.
+ </p>
+ )}
  <ul className="mt-6 space-y-3">
  {["Reserve online in a couple of minutes", "We raise & humanely butcher at ~8 weeks", "Pick up fresh, or ask about delivery"].map((t, i) => (
  <li key={t} className="flex items-center gap-3 text-ink">
@@ -342,17 +364,21 @@ export default function Home() {
  </li>
  ))}
  </ul>
- /* Venmo lives at checkout only. The client's note was that the button is
-                "visually redundant and needs to be on the checkout page when you
-                list payment options" - and it already was: ReserveStore shows
-                "Pay $X by Venmo" with the actual deposit amount beside the card
-                option. So the ask was never to add it somewhere, it was to stop
-                repeating it. A payment button in front of somebody who has not
-                chosen anything yet has no amount to offer and no order to pay
-                for. */
- <div className="mt-7 flex flex-wrap gap-3">
- <Link href="/reserve" className="btn-primary">Reserve Now</Link>
- </div>
+ {/* Two things used to sit here.
+
+     One was a note about Venmo written as a bare slash-star comment. Outside
+     braces that is not a comment in JSX, it is text, so the whole paragraph
+     of internal reasoning, the client's own feedback quoted in it, printed
+     on the live home page under the three steps. The note itself stands:
+     Venmo lives at checkout only, because a payment button in front of
+     somebody who has not chosen anything has no amount to offer and no order
+     to pay for.
+
+     The other was a "Reserve Now" button beside the estimator's own "Reserve
+     4 birds" button, two buttons to one page in one band. The estimator's
+     stays because it carries the size and number just chosen. While a round
+     is closed that same button asks about the next one, so this column
+     still needs no button of its own. */}
  </div>
  <div className="reveal">
  <ReservationCalculator />

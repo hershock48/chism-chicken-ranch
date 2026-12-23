@@ -1,6 +1,6 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { images, gallery } from "@/lib/site";
+import { images, gallery, reserveCta } from "@/lib/site";
 import PhotoSlider from "@/components/PhotoSlider";
 
 export const metadata = {
@@ -36,7 +36,7 @@ export default function AboutPage() {
  <p>At Chism Chicken Ranch, we&apos;re proud to offer pasture-raised chicken raised with care and respect on lush, green pastures. What sets it apart is simple: our commitment to ethical and sustainable farming.</p>
  <p>Our chickens move daily through spacious pastures, where they can peck, scratch, and forage. This natural lifestyle results in happier, healthier birds, and meat that&apos;s unparalleled in flavor and tenderness.</p>
  <p>But it&apos;s not just about taste, it&apos;s about transparency. When you choose our chicken, you can trust you&apos;re getting meat free from antibiotics, hormones, and GMOs, while supporting local farmers dedicated to preserving the land.</p>
- <Link href="/reserve" className="btn-primary">Reserve your chicken</Link>
+ <Link href={reserveCta.href} className="btn-primary">{reserveCta.label}</Link>
  </div>
  </div>
  </section>
@@ -86,7 +86,7 @@ export default function AboutPage() {
  <section className="border-y border-ink/10 bg-terracotta">
  <div className="section flex flex-col items-center justify-between gap-6 py-12 text-center text-cream sm:flex-row sm:text-left">
  <h2 className="display text-3xl sm:text-4xl">Taste the difference for yourself</h2>
- <Link href="/reserve" className="btn bg-cream text-ink hover:-translate-y-0.5">Reserve your birds →</Link>
+ <Link href={reserveCta.href} className="btn bg-cream text-ink hover:-translate-y-0.5">{reserveCta.label} <span aria-hidden="true">→</span></Link>
  </div>
  </section>
  </>
