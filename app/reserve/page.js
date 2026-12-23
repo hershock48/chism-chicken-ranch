@@ -78,6 +78,10 @@ export default function ReservePage() {
  {/* Underlined, because colour was the only thing marking these as
      links inside a paragraph, and .tap because they were 17px tall. The
      Venmo link opens a new tab and now says so. */}
+ {/* Not shown while the round is closed: a Venmo link under a notice
+     that says no deposits are being taken would be taking one anyway. */}
+ {round.open && (
+ <>
  Prefer to pay another way?{" "}
  <Link href="/contact" className="tap font-semibold text-terracotta underline underline-offset-4">
  Message us
@@ -87,6 +91,8 @@ export default function ReservePage() {
  pay by Venmo<span className="sr-only"> (opens in a new tab)</span>
  </a>
  .
+ </>
+ )}
  </p>
  {/* This page is where the hero's main call to action lands, and it had no
      route to wholesale at all: the old copy above mentioned buying in bulk

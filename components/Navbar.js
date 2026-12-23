@@ -59,7 +59,12 @@ export default function Navbar() {
               is lost to a screen reader. Off the home page there is no masthead,
               so it is simply always there. */}
           <span
-            className={`hidden font-serif text-lg font-semibold text-ink transition-opacity duration-300 sm:block ${
+            // lg:hidden xl:block: between 1024 and 1280 the header holds six
+            // links and a button, and the name beside the logo was the thing
+            // that did not fit. It wrapped onto two lines and pushed "How It
+            // Works" onto two as well. The logo carries the name at that
+            // width, and the words come back when there is room.
+            className={`hidden whitespace-nowrap font-serif text-lg font-semibold text-ink transition-opacity duration-300 sm:block lg:hidden xl:block ${
               onHome && !pastMasthead ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -80,7 +85,7 @@ export default function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={active ? "page" : undefined}
-                  className={`py-2 text-sm font-medium underline-offset-8 transition-colors hover:text-terracotta ${
+                  className={`whitespace-nowrap py-2 text-sm font-medium underline-offset-8 transition-colors hover:text-terracotta ${
                     active ? "text-terracotta underline decoration-2" : "text-ink/75"
                   }`}
                 >
@@ -91,7 +96,7 @@ export default function Navbar() {
           <Link
             href={reserveCta.href}
             aria-current={pathname === "/reserve" && round.open ? "page" : undefined}
-            className="btn-primary"
+            className="btn-primary whitespace-nowrap"
           >
             {reserveCta.label}
           </Link>

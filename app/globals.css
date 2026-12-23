@@ -217,6 +217,9 @@ textarea:focus-visible {
     transition-duration: 0.001ms !important;
   }
   .reveal, .js .reveal { opacity: 1 !important; transform: none !important; }
+  /* The glide between sections is motion too. It was left on for people who
+     asked for none, so every in-page jump still slid the whole page. */
+  html { scroll-behavior: auto; }
 }
 
 /* Photo slider track. The scrollbar is hidden because the dots, the counter and

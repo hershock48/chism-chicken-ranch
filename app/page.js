@@ -377,12 +377,8 @@ export default function Home() {
      The other was a "Reserve Now" button beside the estimator's own "Reserve
      4 birds" button, two buttons to one page in one band. The estimator's
      stays because it carries the size and number just chosen. While a round
-     is closed there is nothing to reserve, so the band offers the list. */}
- {!round.open && (
- <div className="mt-7 flex flex-wrap gap-3">
- <Link href={reserveCta.href} className="btn-primary">{reserveCta.label}</Link>
- </div>
- )}
+     is closed that same button asks about the next one, so this column
+     still needs no button of its own. */}
  </div>
  <div className="reveal">
  <ReservationCalculator />
